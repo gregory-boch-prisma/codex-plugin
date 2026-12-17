@@ -55,9 +55,9 @@ Top-level commands currently exposed:
 
 ## Lifecycle and claim flow
 
-- Databases are temporary by default.
-- Unclaimed databases are auto-deleted after 72 hours.
-- Claim the database using the URL shown in command output to keep it permanently.
+- For every database you create, give the user the claim URL and the exact deletion time from the command output. With `--json`, use `claimUrl` and `deletionDate`.
+- The user can claim the database with a free Prisma account before that time to keep it. Unclaimed databases are deleted after 72 hours by default. A shorter `--ttl` changes the deadline.
+- Keep the connection string private. It contains credentials.
 
 ## Programmatic usage (library API)
 
@@ -82,7 +82,7 @@ const result = await create({
 });
 
 if (isDatabaseSuccess(result)) {
-  console.log(result.connectionString);
+  // Use result.connectionString in your app without logging credentials.
   console.log(result.claimUrl);
   console.log(result.deletionDate);
 }
@@ -133,4 +133,4 @@ npx create-db@latest --json
 
 ## References
 
-- [npx create-db docs](https://www.prisma.io/docs/postgres/introduction/npx-create-db)
+- [npx create-db docs](https://www.prisma.io/docs/postgres/npx-create-db)

@@ -65,7 +65,7 @@ npx create-postgres@latest
 
 For app integrations, you can also use the programmatic API (`create()` / `regions()`) from the `create-db` npm package.
 
-Temporary databases auto-delete after 72 hours unless claimed.
+For every database you create, give the user the claim URL and the exact deletion time from the command output. Use `--json` to read `claimUrl` and `deletionDate`. The user can claim the database with a free Prisma account before that time to keep it.
 
 ### 3. Link an existing local project
 
