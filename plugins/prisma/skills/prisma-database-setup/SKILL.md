@@ -21,6 +21,25 @@ Reference this skill when:
 - Setting up database-specific features
 - Generating and instantiating Prisma Client
 
+## Hosted Postgres without an account
+
+Reuse an existing connection first. Respect the user's provider choice and local-only requests. If they need a new hosted Postgres database without signing up, run `npx create-db@latest --json` once and capture the result privately. The database expires after 72 hours by default.
+
+Check the JSON even if the command exits with an error. If it contains `claimUrl` and `deletionDate`, include both lines below in your private final reply to the owner. Substitute the full link and exact UTC timestamp, including all URL parameters and fractional seconds.
+
+```text
+Claim this database with a free Prisma account before <deletionDate> or it will be deleted.
+<claimUrl>
+```
+
+Ask the owner to claim it before sharing or deploying the app. When they ask how to keep the data, repeat the private link and deadline. Never put the link in a public file or shared message.
+
+Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only say you saved `DATABASE_URL` if you verified the write. If you can't save it, tell the owner where to set it privately. If credentials are missing, the owner can claim this project and get them in Prisma Console.
+
+Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+
+Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. It cannot recover the deadline. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
+
 ## Rule Categories by Priority
 
 | Priority | Category | Impact | Prefix |

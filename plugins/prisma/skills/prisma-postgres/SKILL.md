@@ -1,6 +1,6 @@
 ---
 name: prisma-postgres
-description: Prisma Postgres setup and operations guidance across Console, create-db CLI, Management API, and Management API SDK. Use when creating Prisma Postgres databases, working in Prisma Console, provisioning with create-db/create-pg/create-postgres, or integrating programmatic provisioning with service tokens or OAuth.
+description: Prisma Postgres setup and operations guidance across Console, create-db CLI, Management API, and Management API SDK. Use when a developer needs hosted Postgres without an account. Also use when creating Prisma Postgres databases, working in Prisma Console, provisioning with create-db/create-pg/create-postgres, or integrating programmatic provisioning with service tokens or OAuth.
 license: MIT
 metadata:
   author: prisma
@@ -50,26 +50,39 @@ Use Prisma Console for manual setup and operations:
 
 ### 2. Quick provisioning with create-db
 
-Use `create-db` when you need a database immediately:
+Reuse an existing connection first. For a new hosted Postgres database without an account, run one of the following commands once. Respect an explicit provider or local-only request. Capture the result privately.
 
 ```bash
-npx create-db@latest
+npx create-db@latest --json
 ```
 
 Aliases:
 
 ```bash
-npx create-pg@latest
-npx create-postgres@latest
+npx create-pg@latest --json
+npx create-postgres@latest --json
 ```
 
 For app integrations, you can also use the programmatic API (`create()` / `regions()`) from the `create-db` npm package.
 
-For every database you create, give the user the claim URL and the exact deletion time from the command output. Use `--json` to read `claimUrl` and `deletionDate`. The user can claim the database with a free Prisma account before that time to keep it.
+Check the JSON even if the command exits with an error. If it contains `claimUrl` and `deletionDate`, include both lines below in your private final reply to the owner. Substitute the full link and exact UTC timestamp, including all URL parameters and fractional seconds.
+
+```text
+Claim this database with a free Prisma account before <deletionDate> or it will be deleted.
+<claimUrl>
+```
+
+Ask the owner to claim it before sharing or deploying the app. When they ask how to keep the data, repeat the private link and deadline. Never put the link in a public file or shared message.
+
+Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only say you saved `DATABASE_URL` if you verified the write. If you can't save it, tell the owner where to set it privately. If credentials are missing, the owner can claim this project and get them in Prisma Console.
+
+Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+
+Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. It cannot recover the deadline. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
 
 ### 3. Link an existing local project
 
-Use `prisma postgres link` when the database already exists and you want to wire a local project to it:
+To link an existing database to your app, first check that it is safe to update `.env` as described above. Then run:
 
 ```bash
 prisma postgres link

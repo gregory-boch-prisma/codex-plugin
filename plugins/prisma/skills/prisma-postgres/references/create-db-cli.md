@@ -12,6 +12,8 @@ CRITICAL
 
 ## Commands
 
+Reuse the current connection when possible. Pick one creation command and capture its output privately. Each invocation creates a separate database.
+
 ```bash
 npx create-db@latest
 npx create-db@latest create [options]
@@ -33,12 +35,16 @@ Always use `--help` first when integrating CLI commands:
 npx create-db@latest --help
 npx create-db@latest create --help
 npx create-db@latest regions --help
+npx create-db@latest status --help
+npx create-db@latest claim --help
 ```
 
 Top-level commands currently exposed:
 
 - `create` (default) to provision a database
 - `regions` to list available regions
+- `status <projectId>` to check whether the database is still unclaimed
+- `claim <projectId>` to recover the claim link without creating a replacement
 
 ## `create` options
 
@@ -50,14 +56,18 @@ Top-level commands currently exposed:
 | `--env [string]` | `-e` | Write `DATABASE_URL` and `CLAIM_URL` into a target `.env` |
 | `--ttl [string]` | `-t` | Auto-delete after a TTL like `30m` or `1h-72h` (default and maximum `72h`) |
 | `--copy [boolean]` | `-c` | Copy the connection string to the clipboard |
-| `--quiet [boolean]` | `-q` | Only print the connection string |
+| `--quiet [boolean]` | `-q` | Write only the connection string to stdout and the claim reminder to stderr |
 | `--open [boolean]` | `-o` | Open the claim URL in your browser |
 
 ## Lifecycle and claim flow
 
-- For every database you create, give the user the claim URL and the exact deletion time from the command output. With `--json`, use `claimUrl` and `deletionDate`.
+- For every database you create, give the owner the claim URL and the exact deletion time in your private final reply. Copy the full `claimUrl` and UTC `deletionDate` from `--json` without rounding. The formatted `userMessage` omits milliseconds.
 - The user can claim the database with a free Prisma account before that time to keep it. Unclaimed databases are deleted after 72 hours by default. A shorter `--ttl` changes the deadline.
-- Keep the connection string private. It contains credentials.
+- Keep the connection string private. Store `connectionString` as `DATABASE_URL` in the app's private environment. Never paste credentials or the raw JSON into chat or logs.
+- Before sharing or deploying an app, ask the user to claim the database first. Share only the app link with teammates. Keep the claim link and `.env` out of shared messages and commits.
+- Reuse this database. Running the command again creates a different one. Keep the original `projectId` and `deletionDate`. The `--env` file contains no deadline. When the response has no connection string, an existing `DATABASE_URL` may still point to a different database.
+- Even when the CLI exits with code 1, check for a project ID, link and deadline. A `no_connection_string` error means the database exists. Give the owner the returned link and deadline so they can claim it and retrieve credentials in Console.
+- If the link is lost, use `npx create-db@latest claim <projectId> --json`. This prints a link for the user to open. It does not sign them in or claim the database. Neither `status` nor `claim` returns the deletion time or connection string. A `claimed_or_deleted` result is ambiguous. Check Prisma Console to confirm ownership.
 
 ## Programmatic usage (library API)
 
@@ -71,24 +81,25 @@ npm install create-db
 bun add create-db
 ```
 
-Create a database:
+Use the connection in the current process. Check `configured` before connecting. If the worker omits credentials, the user can still claim this database.
 
 ```ts
-import { create, isDatabaseSuccess, isDatabaseError } from "create-db";
+import { create, isDatabaseError } from "create-db";
 
-const result = await create({
-  region: "us-east-1",
-  userAgent: "my-app/1.0.0",
-});
+async function provision() {
+  const result = await create({
+    region: "us-east-1",
+    userAgent: "my-app/1.0.0",
+  });
 
-if (isDatabaseSuccess(result)) {
-  // Use result.connectionString in your app without logging credentials.
-  console.log(result.claimUrl);
-  console.log(result.deletionDate);
-}
-
-if (isDatabaseError(result)) {
-  console.error(result.error, result.message);
+  if (isDatabaseError(result)) throw new Error("Database creation failed");
+  if (result.connectionString) process.env.DATABASE_URL = result.connectionString;
+  return {
+    configured: Boolean(result.connectionString),
+    projectId: result.projectId,
+    claimUrl: result.claimUrl,
+    deletionDate: result.deletionDate,
+  };
 }
 ```
 
@@ -103,7 +114,9 @@ console.log(available);
 
 Programmatic `create()` defaults to `us-east-1` if no region is passed.
 
-## Common patterns
+## Common patterns (choose one)
+
+Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
 
 ```bash
 # quick database
@@ -115,7 +128,7 @@ npx create-db@latest --region eu-central-1
 # interactive region selection
 npx create-db@latest --interactive
 
-# write env vars for app bootstrap
+# only after verifying that Git ignores this untracked file
 npx create-db@latest --env .env
 
 # auto-delete sooner
@@ -124,10 +137,10 @@ npx create-db@latest --ttl 2h
 # copy connection string to clipboard
 npx create-db@latest --copy
 
-# print only the connection string
+# send the connection string to stdout and the claim reminder to stderr
 npx create-db@latest --quiet
 
-# CI-friendly output
+# capture JSON privately because it contains credentials
 npx create-db@latest --json
 ```
 

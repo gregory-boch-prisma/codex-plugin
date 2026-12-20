@@ -58,6 +58,12 @@ codex plugin marketplace add ./
 
 The marketplace entry points to `./plugins/prisma`.
 
-Restart Codex after editing the plugin so the installed local copy refreshes.
+Codex caches the installed copy. After editing the local plugin, reinstall it from the registered marketplace and start a new session.
+
+```bash
+codex plugin add prisma@prisma
+```
+
+If you registered the GitHub marketplace instead, use `codex plugin marketplace upgrade prisma` to fetch changes after they merge.
 
 Destructive Prisma actions such as migration resets still require explicit user consent and review.

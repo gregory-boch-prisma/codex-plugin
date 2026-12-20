@@ -6,9 +6,15 @@ Configure Prisma with Prisma Postgres (Managed).
 
 Prisma Postgres is a serverless, managed PostgreSQL database optimized for Prisma.
 
-## Setup via CLI
+## Choose the setup path
 
-You can provision a Prisma Postgres instance directly via the CLI:
+Reuse an existing database when available. If the user needs a temporary hosted database without signing up, follow [Hosted Postgres without an account](../SKILL.md#hosted-postgres-without-an-account). Keep the original project and send its full claim URL and exact deletion time to its owner privately.
+
+## Account setup via CLI
+
+Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+
+If the user wants a new database in their Prisma account and it is safe to write `.env`, use the signed-in workflow:
 
 ```bash
 prisma init --db
