@@ -23,9 +23,15 @@ Reference this skill when:
 
 ## Hosted Postgres without an account
 
-Reuse an existing connection first. Respect the user's provider choice and local-only requests. If they need a new hosted Postgres database without signing up, run `npx create-db@latest --json` once and capture the result privately. The database expires after 72 hours by default.
+Reuse an existing connection first. Respect the user's provider choice and local-only requests. Decide where the app can store `DATABASE_URL` before creating a database.
 
-Check the JSON even if the command exits with an error. If it contains `claimUrl` and `deletionDate`, include both lines below in your private final reply to the owner. Substitute the full link and exact UTC timestamp, including all URL parameters and fractional seconds.
+Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+
+For a new hosted Postgres database without an account, run `npx create-db@latest --json` once and capture the result privately. The database expires after 72 hours by default.
+
+Check the JSON even if the command exits with an error. Read `claimUrl`, `deletionDate` and `projectId` from the original result before running another command. Bare `--json` doesn't save them to disk.
+
+When you have the link and deadline, give the owner both lines below in your private final reply. Copy the full link and exact UTC timestamp, including all URL parameters and fractional seconds. If the owner only asked for a database and the project is read-only, reply now. Explain where to set `DATABASE_URL` privately if you couldn't save it.
 
 ```text
 Claim this database with a free Prisma account before <deletionDate> or it will be deleted.
@@ -36,9 +42,7 @@ Tell the owner to claim the database before sharing or deploying the app. Keep t
 
 If they ask how to keep the data, repeat both lines privately. Recommend backing up important data before the deadline. After claiming, have them confirm the project in Prisma Console and check that the app can read existing data before sharing. Don't promise that data or credentials survive a claim without verification.
 
-Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only say you saved `DATABASE_URL` if you verified the write. If you can't save it, tell the owner where to set it privately. If credentials are missing, the owner can claim this project and get them in Prisma Console.
-
-Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only report a saved `DATABASE_URL` after verifying the write. If credentials are missing, the owner can claim this project and get them in Prisma Console.
 
 Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. It cannot recover the deadline. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
 
