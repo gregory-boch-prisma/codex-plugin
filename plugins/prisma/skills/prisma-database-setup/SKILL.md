@@ -32,7 +32,9 @@ Claim this database with a free Prisma account before <deletionDate> or it will 
 <claimUrl>
 ```
 
-Ask the owner to claim it before sharing or deploying the app. When they ask how to keep the data, repeat the private link and deadline. Never put the link in a public file or shared message.
+Tell the owner to claim the database before sharing or deploying the app. Keep the claim link private. Share only the app URL.
+
+If they ask how to keep the data, repeat both lines privately. Recommend backing up important data before the deadline. After claiming, have them confirm the project in Prisma Console and check that the app can read existing data before sharing. Don't promise that data or credentials survive a claim without verification.
 
 Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only say you saved `DATABASE_URL` if you verified the write. If you can't save it, tell the owner where to set it privately. If credentials are missing, the owner can claim this project and get them in Prisma Console.
 
