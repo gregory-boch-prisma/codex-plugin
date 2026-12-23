@@ -43,7 +43,7 @@ Top-level commands currently exposed:
 
 - `create` (default) to provision a database
 - `regions` to list available regions
-- `status <projectId>` to check whether the database is still unclaimed
+- `status [projectId]` to check whether the database is still unclaimed. Without an ID, it checks the database behind `CLAIM_URL` in `.env`, or in the file passed with `--env`
 - `claim <projectId>` to recover the claim link without creating a replacement
 
 ## `create` options
@@ -53,7 +53,7 @@ Top-level commands currently exposed:
 | `--region [string]` | `-r` | Region choice: `ap-southeast-1`, `ap-northeast-1`, `eu-central-1`, `eu-west-3`, `us-east-1`, `us-west-1` |
 | `--interactive [boolean]` | `-i` | Open region selector |
 | `--json [boolean]` | `-j` | Output machine-readable JSON |
-| `--env [string]` | `-e` | Write `DATABASE_URL` and `CLAIM_URL` into a target `.env` |
+| `--env [string]` | `-e` | Write `DATABASE_URL`, `DATABASE_URL_POOLED`, `CLAIM_URL` and `DATABASE_EXPIRES_AT` into a target `.env` |
 | `--ttl [string]` | `-t` | Auto-delete after a TTL like `30m` or `1h-72h` (default and maximum `72h`) |
 | `--copy [boolean]` | `-c` | Copy the connection string to the clipboard |
 | `--quiet [boolean]` | `-q` | Write only the connection string to stdout and the claim reminder to stderr |
@@ -61,13 +61,13 @@ Top-level commands currently exposed:
 
 ## Lifecycle and claim flow
 
-- For every database you create, give the owner the claim URL and the exact deletion time in your private final reply. Copy the full `claimUrl` and UTC `deletionDate` from `--json` without rounding. The formatted `userMessage` omits milliseconds.
+- For every database you create, give the owner the claim URL and the exact deletion time in your private final reply. Copy the full `claimUrl` and UTC `deletionDate` from `--json` unchanged.
 - The user can claim the database with a free Prisma account before that time to keep it. Unclaimed databases are deleted after 72 hours by default. A shorter `--ttl` changes the deadline.
-- Keep the connection string private. Store `connectionString` as `DATABASE_URL` in the app's private environment. Never paste credentials or the raw JSON into chat or logs.
+- Keep the connection string private. Store `connectionString` as `DATABASE_URL` in the app's private environment. When the response has `pooledConnectionString`, store it as `DATABASE_URL_POOLED`. Use the pooled string in the app at runtime and `connectionString` for migrations and Prisma Studio. Never paste credentials or the raw JSON into chat or logs.
 - Before sharing or deploying an app, ask the user to claim the database first. Share only the app link with teammates. Keep the claim link and `.env` out of shared messages and commits.
-- Reuse this database. Running the command again creates a different one. Keep the original `projectId` and `deletionDate`. The `--env` file contains no deadline. When the response has no connection string, an existing `DATABASE_URL` may still point to a different database.
+- Reuse this database. Running the command again creates a different one. Keep the original `projectId` and `deletionDate`. With `--env`, the file holds the deadline as `DATABASE_EXPIRES_AT`. It belongs to the database behind `CLAIM_URL`. When the response has no connection string, `--env` keeps an existing `DATABASE_URL`, which may point to a different database.
 - Even when the CLI exits with code 1, check for a project ID, link and deadline. A `no_connection_string` error means the database exists. Give the owner the returned link and deadline so they can claim it and retrieve credentials in Console.
-- If the link is lost, use `npx create-db@latest claim <projectId> --json`. This prints a link for the user to open. It does not sign them in or claim the database. Neither `status` nor `claim` returns the deletion time or connection string. A `claimed_or_deleted` result is ambiguous. Check Prisma Console to confirm ownership.
+- If the link is lost, use `npx create-db@latest claim <projectId> --json`. This prints a link for the user to open. It does not sign them in or claim the database. With `--json`, `status` and `claim` include `deletionDate` for an unclaimed database when the service provides it. If the service sends no time, `status` without an ID uses `DATABASE_EXPIRES_AT` from the env file. Neither command returns a connection string. A `claimed_or_deleted` result is ambiguous. Check Prisma Console to confirm ownership.
 
 ## Programmatic usage (library API)
 
@@ -94,6 +94,7 @@ async function provision() {
 
   if (isDatabaseError(result)) throw new Error("Database creation failed");
   if (result.connectionString) process.env.DATABASE_URL = result.connectionString;
+  if (result.pooledConnectionString) process.env.DATABASE_URL_POOLED = result.pooledConnectionString;
   return {
     configured: Boolean(result.connectionString),
     projectId: result.projectId,

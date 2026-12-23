@@ -71,7 +71,7 @@ For app integrations, you can also use the programmatic API (`create()` / `regio
 
 Check the JSON even if the command exits with an error. Read `claimUrl`, `deletionDate` and `projectId` from the original result before running another command. Bare `--json` doesn't save them to disk.
 
-When you have the link and deadline, give the owner both lines below in your private final reply. Copy the full link and exact UTC timestamp, including all URL parameters and fractional seconds. If the owner only asked for a database and the project is read-only, reply now. Explain where to set `DATABASE_URL` privately if you couldn't save it.
+When you have the link and deadline, give the owner both lines below in your private final reply. Copy the full link and exact UTC timestamp, including all URL parameters. If the owner only asked for a database and the project is read-only, reply now. Explain where to set `DATABASE_URL` privately if you couldn't save it.
 
 ```text
 Claim this database with a free Prisma account before <deletionDate> or it will be deleted.
@@ -82,9 +82,9 @@ Tell the owner to claim the database before sharing or deploying the app. Keep t
 
 If they ask how to keep the data, repeat both lines privately. Recommend backing up important data before the deadline. After claiming, have them confirm the project in Prisma Console and check that the app can read existing data before sharing. Don't promise that data or credentials survive a claim without verification.
 
-Keep `connectionString` private. Never paste credentials or raw JSON into chat or logs. Only report a saved `DATABASE_URL` after verifying the write. If credentials are missing, the owner can claim this project and get them in Prisma Console.
+Keep `connectionString` and `pooledConnectionString` private. Never paste credentials or raw JSON into chat or logs. Only report a saved `DATABASE_URL` after verifying the write. If credentials are missing, the owner can claim this project and get them in Prisma Console.
 
-Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. It cannot recover the deadline. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
+Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. The result includes `deletionDate` when the service provides it. If the database was created with `--env`, the file also has the deadline as `DATABASE_EXPIRES_AT`. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
 
 ### 3. Link an existing local project
 
