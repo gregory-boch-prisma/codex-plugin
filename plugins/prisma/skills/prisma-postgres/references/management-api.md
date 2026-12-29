@@ -56,6 +56,6 @@ Authorization: Bearer $TOKEN
 
 ## References
 
-- [Management API docs](https://www.prisma.io/docs/postgres/introduction/management-api)
+- [Management API docs](https://www.prisma.io/docs/rest-api/getting-started)
 - [OpenAPI docs](https://api.prisma.io/v1/doc)
 - [Swagger Editor](https://api.prisma.io/v1/swagger-editor)
