@@ -52,7 +52,7 @@ Use Prisma Console for manual setup and operations:
 
 Reuse an existing connection first. Respect the user's provider choice and local-only requests. Decide where the app can store `DATABASE_URL` before creating a database.
 
-Before writing to `.env`, check that it isn't a symlink. Run `git ls-files -- .env` and require success with no output. Require `git check-ignore -q -- .env` to exit 0. Use `git check-ignore -v -- .env` to verify that a rule in the project's own `.gitignore` excludes the file. An ignore rule cannot protect a tracked file. If any check fails or the project is read-only, use a private environment variable instead.
+Before writing to `.env`, check that it isn't a symlink. If `.gitignore` in the project has no rule for `.env`, add one. In a Git repository, also check that `git ls-files -- .env` prints nothing and that `git check-ignore -v -- .env` names that rule, because an ignore rule cannot protect a tracked file. A project that isn't a Git repository yet needs only the rule. If `.env` is tracked, or the project is read-only, use a private environment variable instead.
 
 For a new hosted Postgres database without an account, run one of these commands once and capture the result privately.
 
