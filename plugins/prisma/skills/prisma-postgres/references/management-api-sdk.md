@@ -53,4 +53,4 @@ const api = createManagementApiSdk({
 
 ## References
 
-- [Management API SDK docs](https://www.prisma.io/docs/postgres/introduction/management-api-sdk)
+- [Management API SDK docs](https://www.prisma.io/docs/rest-api/sdk)

@@ -62,6 +62,6 @@ DATABASE_URL="postgres://identifier:key@db.prisma.io:5432/postgres?sslmode=requi
 
 ## References
 
-- [Prisma Postgres overview](https://www.prisma.io/docs/postgres/introduction/overview)
-- [Viewing data](https://www.prisma.io/docs/postgres/integrations/viewing-data)
-- [Direct connections](https://www.prisma.io/docs/postgres/database/direct-connections)
+- [Prisma Postgres overview](https://www.prisma.io/docs/postgres#technical-details)
+- [Viewing data](https://www.prisma.io/docs/guides/postgres/viewing-data)
+- [Direct connections](https://www.prisma.io/docs/postgres/database/connecting-to-your-database)
