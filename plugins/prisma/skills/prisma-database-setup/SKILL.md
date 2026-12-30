@@ -44,7 +44,7 @@ If they ask how to keep the data, repeat both lines privately. Recommend backing
 
 Keep `connectionString` and `pooledConnectionString` private. Never paste credentials or raw JSON into chat or logs. Only report a saved `DATABASE_URL` after verifying the write. If credentials are missing, the owner can claim this project and get them in Prisma Console.
 
-Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. Running create again makes a different database. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. The result includes `deletionDate` when the service provides it. If the database was created with `--env`, the file also has the deadline as `DATABASE_EXPIRES_AT`. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
+Reuse this database. If you can't verify connectivity, say so and still give the owner the link and deadline. After a run that succeeded, running create again makes a different database. If the command was stopped before it printed a result, run it again in the same folder, within an hour of the first run: with create-db 1.12.0 or later you can get the same database, with `"reused": true`. If a run failed, do what `hint` says. Recover a lost link with `npx create-db@latest claim <projectId> --json` using the original project ID. The result includes `deletionDate` when the service provides it. If the database was created with `--env`, the file also has the deadline as `DATABASE_EXPIRES_AT`. Never guess a missing date or infer ownership from `claimed_or_deleted`. Confirm ownership in Prisma Console.
 
 ## Rule Categories by Priority
 
