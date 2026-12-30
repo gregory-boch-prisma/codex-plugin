@@ -61,6 +61,7 @@ Top-level commands currently exposed:
 
 ## Lifecycle and claim flow
 
+- With `--json`, follow `finalStep` at the end of the task, including any question for the owner.
 - For every database you create, give the owner the claim URL and the exact deletion time in your private final reply. Copy the full `claimUrl` and UTC `deletionDate` from `--json` unchanged.
 - The user can claim the database with a free Prisma account before that time to keep it. Unclaimed databases are deleted after 72 hours by default. A shorter `--ttl` changes the deadline.
 - Keep the connection string private. Store `connectionString` as `DATABASE_URL` in the app's private environment. When the response has `pooledConnectionString`, store it as `DATABASE_URL_POOLED`. Use the pooled string in the app at runtime and `connectionString` for migrations and Prisma Studio. Never paste credentials or the raw JSON into chat or logs.

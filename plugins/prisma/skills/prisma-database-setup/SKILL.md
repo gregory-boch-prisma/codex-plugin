@@ -31,7 +31,9 @@ For a new hosted Postgres database without an account, run `npx create-db@latest
 
 Check the JSON even if the command exits with an error. Read `claimUrl`, `deletionDate` and `projectId` from the original result before running another command. Bare `--json` doesn't save them to disk.
 
-When you have the link and deadline, give the owner both lines below in your private final reply. Copy the full link and exact UTC timestamp, including all URL parameters. If the owner only asked for a database and the project is read-only, reply now. Explain where to set `DATABASE_URL` privately if you couldn't save it.
+If the JSON has `finalStep`, follow it in your private final reply, including any question for the owner, and do what it says on a yes. The reply must still have the full claim link and the exact UTC deletion time.
+
+If there is no `finalStep`, give the owner both lines below in your private final reply. Copy the full link and exact UTC timestamp, including all URL parameters. If the owner only asked for a database and the project is read-only, reply now. Explain where to set `DATABASE_URL` privately if you couldn't save it.
 
 ```text
 Claim this database with a free Prisma account before <deletionDate> or it will be deleted.
